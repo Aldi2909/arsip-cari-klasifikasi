@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Signed-in pages live under `src/routes/_authenticated/`; its `route.tsx` gate is `ssr: false` and reads the browser session. Why: the session is stored in the browser, so the server cannot see it.
+- Reads and writes of app data go through the browser Lovable Cloud client with RLS; query options live in `src/lib/documents.ts`. Why: one cache key scheme for lists and details.
+- AI calls run only in server functions (`src/lib/*.functions.ts` with a `*.server.ts` helper) behind `requireSupabaseAuth`. Why: the gateway key is server-only and bills the workspace.
+- File text extraction (pdfjs-dist, mammoth) is browser-only and dynamically imported inside handlers. Why: these libraries break SSR and the Worker runtime.
